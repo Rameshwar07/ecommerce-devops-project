@@ -1,0 +1,263 @@
+🧭 COMPLETE EXECUTION GUIDE
+(INFRA → CI/CD → DEPLOYMENT → APP ACCESS)
+🔵 PART A — DEVOPS ENGINEER EXECUTION
+
+(Infrastructure + Platform + CI/CD)
+
+🔹 A1. INFRA CREATION (ONE-TIME)
+📍 Where?
+
+👉 DevOps laptop / bastion host
+👉 Terraform installed
+👉 AWS account access
+
+✅ Step A1.1 — Create AWS Infra using Terraform
+cd infra/
+terraform init
+terraform validate
+terraform plan
+terraform apply
+
+
+This creates:
+
+VPC
+
+Public & Private Subnets
+
+IGW / NAT
+
+EKS Cluster
+
+Node Group
+
+IAM Roles
+
+Security Groups
+
+✔ Output:
+
+EKS Cluster Name
+Region
+Node Group Active
+
+✅ Step A1.2 — Configure kubectl access
+aws eks update-kubeconfig \
+  --region ap-south-1 \
+  --name ecommerce-eks
+
+
+Verify:
+
+kubectl get nodes
+
+
+✔ Infra ready
+
+🔹 A2. OBSERVABILITY SETUP (OPTIONAL BUT EXPECTED)
+kubectl create namespace monitoring
+kubectl apply -f prometheus/
+kubectl apply -f grafana/
+
+
+Verify:
+
+kubectl get pods -n monitoring
+
+🔹 A3. CI/CD PLATFORM SETUP (JENKINS)
+📍 Where?
+
+👉 Jenkins EC2 instance
+
+✅ Step A3.1 — Install Jenkins + Tools
+
+Java
+
+Jenkins
+
+Docker
+
+AWS CLI
+
+kubectl
+
+✔ Jenkins reachable on :8080
+
+✅ Step A3.2 — Attach IAM Role to Jenkins EC2
+
+Permissions:
+
+ECR
+
+EKS
+
+EC2 Describe
+
+IAM Read
+
+✔ No access keys stored (BEST PRACTICE)
+
+✅ Step A3.3 — Configure Jenkins Pipeline
+
+GitHub repo
+
+Jenkinsfile
+
+Plugins installed
+
+✔ CI/CD ready
+
+🔹 A4. PLATFORM PREP (NAMESPACES & BASE SERVICES)
+kubectl create namespace ecommerce
+kubectl apply -f k8s/mongo.yaml
+
+
+✔ Platform baseline ready
+
+🟢 PART B — DEVELOPER EXECUTION
+
+(Application + Code + Local Validation)
+
+🔹 B1. LOCAL DEVELOPMENT SETUP
+📍 Where?
+
+👉 Developer laptop
+
+✅ Step B1.1 — Backend
+cd backend
+npm install
+npm start
+
+
+Backend runs on:
+
+http://localhost:3000
+
+✅ Step B1.2 — Database (Local)
+mongod
+mongo
+use ecommerce
+db.products.insertMany([...])
+
+✅ Step B1.3 — Frontend
+cd frontend
+npm install
+npm start
+
+
+Frontend runs on:
+
+http://localhost:3000
+
+
+✔ App works locally
+
+🔹 B2. CODE COMMIT & PUSH
+git add .
+git commit -m "Feature update"
+git push origin main
+
+
+✔ Developer work done
+
+🟣 PART C — CI/CD AUTOMATION (NO HUMAN TOUCH)
+🔁 What Happens Automatically?
+
+GitHub push triggers Jenkins
+
+Jenkins:
+
+Pulls code
+
+Builds Docker images
+
+Pushes images to ECR
+
+Applies Kubernetes manifests
+
+EKS pulls latest images
+
+Pods restart with new version
+
+✔ Continuous Deployment achieved
+
+🟠 PART D — KUBERNETES DEPLOYMENT (AUTO)
+📍 Where?
+
+👉 Jenkins via kubectl
+
+kubectl apply -f k8s/backend.yaml
+kubectl apply -f k8s/frontend.yaml
+
+
+Kubernetes handles:
+
+Rolling updates
+
+Pod health
+
+Service discovery
+
+🔴 PART E — APPLICATION ACCESS
+🌐 External Access
+kubectl get svc -n ecommerce
+
+
+Copy:
+
+EXTERNAL-IP
+
+
+Open:
+
+http://<LOAD_BALANCER_IP>
+
+
+✔ Application live on AWS EKS
+
+🧠 COMPLETE RESPONSIBILITY SPLIT (INTERVIEW READY)
+👷 DevOps Engineer Owns:
+
+Terraform infra
+
+EKS creation
+
+Jenkins CI/CD
+
+Docker registry (ECR)
+
+Monitoring (Prometheus/Grafana)
+
+Security & IAM
+
+Deployment automation
+
+👨‍💻 Developer Owns:
+
+Frontend code
+
+Backend APIs
+
+Database schema
+
+Local testing
+
+Git commits
+
+🧩 FULL FLOW (ONE LOOK)
+Developer → GitHub
+              ↓
+          Jenkins CI
+              ↓
+        Docker → ECR
+              ↓
+            EKS
+      (Mongo | Backend | Frontend)
+              ↓
+        Prometheus / Grafana
+              ↓
+             User
+
+💬 INTERVIEW POWER STATEMENT (USE THIS)
+
+“I designed and executed end-to-end infrastructure on AWS using Terraform, deployed a microservices application on EKS, implemented Jenkins CI/CD for automated Docker builds and deployments, and enabled monitoring with Prometheus and Grafana.”
