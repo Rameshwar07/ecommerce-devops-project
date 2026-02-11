@@ -1,34 +1,36 @@
-🗄️ DATABASE + BACKEND EXECUTION (STEP-BY-STEP)
+# 🗄️ DATABASE + BACKEND EXECUTION GUIDE
 
-We’ll do this in 3 clear stages:
-1️⃣ Start MongoDB
-2️⃣ Insert sample data
-3️⃣ Start backend and test
+We’ll do this in **3 clear stages**:
 
+1️⃣ Start MongoDB  
+2️⃣ Insert sample data  
+3️⃣ Start backend and test  
 
-🔰 STAGE 1 — START MONGODB (WHERE & HOW)
-📍 Where?
+---
 
-👉 On your local machine (or EC2) where MongoDB is installed
-👉 This is outside the backend folder
+## 🔰 STAGE 1 — START MONGODB
 
-🔹 Step 1.1 — Install MongoDB (If not installed)
+**📍 Where?**  
+- On your local machine (or EC2) where MongoDB is installed  
+- This is **outside the backend folder**
 
-Amazon Linux / RHEL
+### Step 1.1 — Install MongoDB (If not installed)
 
+**Amazon Linux / RHEL**
+```bash
 sudo yum install mongodb-org -y
-
-
 Ubuntu
 
 sudo apt install mongodb -y
 
-🔹 Step 1.2 — Start MongoDB service
+
+Step 1.2 — Start MongoDB service
+
 sudo systemctl start mongod
 sudo systemctl enable mongod
 
 
-Verify:
+Verify
 
 ps -ef | grep mongod
 
@@ -42,16 +44,18 @@ mongod --version
 
 mongodb://localhost:27017
 
-
-
 🔰 STAGE 2 — INSERT SAMPLE DATA (SEED)
+
 📍 Where?
 
-👉 Inside Mongo shell
-👉 NOT inside backend folder
-👉 NOT in Node.js code
+Inside Mongo shell
 
-🔹 Step 2.1 — Open Mongo Shell
+NOT inside backend folder
+
+NOT in Node.js code
+
+Step 2.1 — Open Mongo Shell
+
 mongo
 
 
@@ -59,7 +63,9 @@ You’ll see:
 
 >
 
-🔹 Step 2.2 — Select Database
+
+Step 2.2 — Select Database
+
 use ecommerce
 
 
@@ -67,9 +73,8 @@ Mongo response:
 
 switched to db ecommerce
 
-🔹 Step 2.3 — Insert Sample Data
 
-Run exactly this inside mongo shell:
+Step 2.3 — Insert Sample Data
 
 db.products.insertMany([
   { name: "Laptop", price: 60000, category: "Electronics", inStock: true },
@@ -85,19 +90,24 @@ Expected output:
   "insertedIds" : [ ObjectId(...), ... ]
 }
 
-🔹 Step 2.4 — Verify Data
+
+Step 2.4 — Verify Data
+
 db.products.find().pretty()
 
 
 ✔ Data is now stored in MongoDB
 
 🔰 STAGE 3 — START BACKEND APPLICATION
+
 📍 Where?
 
-👉 In backend project directory
-👉 Different terminal window from MongoDB
+In backend project directory
 
-🔹 Step 3.1 — Go to Backend Folder
+Different terminal window from MongoDB
+
+Step 3.1 — Go to Backend Folder
+
 cd backend
 ls
 
@@ -106,13 +116,16 @@ You should see:
 
 app.js  package.json  models  routes
 
-🔹 Step 3.2 — Install Node Dependencies
+
+Step 3.2 — Install Node Dependencies
+
 npm install
 
 
 ✔ Downloads node_modules
 
-🔹 Step 3.3 — Start Backend Server
+Step 3.3 — Start Backend Server
+
 npm start
 
 
@@ -131,9 +144,11 @@ Connected to MongoDB
 API is live
 
 🔰 STAGE 4 — TEST EVERYTHING (VERY IMPORTANT)
+
 📍 Where?
 
-👉 Browser or curl
+Browser or curl
 
-🔹 Test Backend API
+Test Backend API
+
 curl http://localhost:3000/api/products
